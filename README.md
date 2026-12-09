@@ -33,6 +33,8 @@ go build -o dotnetversionsgo.exe .
 
 Run `.\make.cmd` to build x86, x64 and ARM64 executables under `bin\<architecture>\`. The script also builds ARM32 when the Go toolchain supports it.
 
+The script writes the version to `bin\VERSION` and embeds it in each executable. It uses a tag pointing directly to the current commit (`version_0_4` becomes `0.4`). Untagged commits and direct `go build` builds display `dev`.
+
 ## Releases
 
 GitHub Actions runs the Windows tests and builds the executables on pushes and pull requests. To publish a release, push a new tag pointing to the commit you want to ship. This example tags the current commit using the project's naming convention.

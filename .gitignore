@@ -3,6 +3,7 @@
 *.exe~
 *.dll
 *.so
+/bin/VERSION
 *.dylib
 
 # Test binary, built with `go test -c`
