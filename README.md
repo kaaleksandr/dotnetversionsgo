@@ -1,23 +1,42 @@
 # dotnetversionsgo
-Command line tool that shows the currently installed "classic" .NET versions in your system. The main difference from the **dotnetversion** project is the lack of dependency on .NET Framework
 
-## Getting Started
+A standalone Windows command-line tool that lists installed .NET Framework versions, .NET SDKs and shared runtimes. The executable runs without a .NET installation.
 
-    ./dotnetversionsgo.exe
+## Usage
+
+Run the executable to list versions. Press Enter to close it.
+
+```powershell
+.\dotnetversionsgo.exe
+```
+
+For scripts, combine `-batch` to skip section headings and the pause with `-nobanner` to suppress the banner.
+
+```powershell
+.\dotnetversionsgo.exe -batch -nobanner
+```
+
+The tool reads .NET Framework versions from the 32-bit Windows registry view. For .NET Framework 4.5 and later, it uses the `Release` value to identify the product version. [Microsoft's registry reference](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed)
+
+SDK and runtime entries include their installation paths. The tool looks for `dotnet.exe` in `DOTNET_INSTALL_DIR`, `DOTNET_ROOT`, directories on `PATH`, and the standard .NET directories under Program Files, including x86 and side-by-side x64 installations.
 
 ![Demo](demo.png)
 
-## Built With
+## Build and test
 
-1. GO 1.21.0
-2. golang.org/x/sys/windows/registry
-3. github.com/blang/semver/v4
+From the project directory on Windows, run these commands with Go 1.21.1 or later.
+
+```powershell
+go test ./...
+go build -o dotnetversionsgo.exe .
+```
+
+Run `.\make.cmd` to build x86, x64 and ARM64 executables under `bin\<architecture>\`. The script also builds ARM32 when the Go toolchain supports it.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
-
+This project uses the [MIT License](LICENSE).
 
 ## Acknowledgments
 
-Thanks to the project https://github.com/jmalarcon/DotNetVersions
+Inspired by [DotNetVersions](https://github.com/jmalarcon/DotNetVersions).

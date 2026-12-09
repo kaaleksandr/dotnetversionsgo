@@ -1,23 +1,28 @@
 @echo off
-chcp 65001
+setlocal
+pushd "%~dp0" || exit /b 1
 
-REM 
-REM WINDOWS (x86)
-REM 
+set "GOOS=windows"
+call :build 386 x86 || goto :failed
+call :build amd64 x64 || goto :failed
+call :build arm64 arm64 || goto :failed
 
-set GOOS=windows
-set GOARCH=386
-echo Building (Windows_x86) dotnetversionsgo.exe
-go build -o bin/x86/dotnetversionsgo.exe -ldflags "-s -w"
+go tool dist list | findstr /x /c:"windows/arm" >nul
+if errorlevel 1 (
+    echo Skipping Windows ARM32 because this Go toolchain does not list windows/arm.
+) else (
+    call :build arm arm || goto :failed
+)
 
-set GOARCH=amd64
-echo Building (Windows_x64) dotnetversionsgo.exe
-go build -o bin/x64/dotnetversionsgo.exe -ldflags "-s -w"
+popd
+exit /b 0
 
-set GOARCH=arm
-echo Building (Windows_arm) dotnetversionsgo.exe
-go build -o bin/arm/dotnetversionsgo.exe -ldflags "-s -w"
+:build
+set "GOARCH=%~1"
+echo Building bin\%~2\dotnetversionsgo.exe
+go build -ldflags "-s -w" -o "bin\%~2\dotnetversionsgo.exe" .
+exit /b %errorlevel%
 
-set GOARCH=arm64
-echo Building (Windows_arm64) dotnetversionsgo.exe
-go build -o bin/arm64/dotnetversionsgo.exe -ldflags "-s -w"
+:failed
+popd
+exit /b 1
