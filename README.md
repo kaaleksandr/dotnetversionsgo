@@ -48,7 +48,7 @@ After the tagged build passes, the workflow publishes one executable per archite
 
 ## License
 
-This project uses the [MIT License](LICENSE).
+This project uses the [Apache License 2.0](LICENSE).
 
 ## Acknowledgments
 
