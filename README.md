@@ -33,6 +33,17 @@ go build -o dotnetversionsgo.exe .
 
 Run `.\make.cmd` to build x86, x64 and ARM64 executables under `bin\<architecture>\`. The script also builds ARM32 when the Go toolchain supports it.
 
+## Releases
+
+GitHub Actions runs the Windows tests and builds the executables on pushes and pull requests. To publish a release, push a new tag pointing to the commit you want to ship. This example tags the current commit using the project's naming convention.
+
+```powershell
+git tag version_0_4 HEAD
+git push origin refs/tags/version_0_4
+```
+
+After the tagged build passes, the workflow publishes one executable per architecture under [GitHub Releases](https://github.com/kaaleksandr/dotnetversionsgo/releases). Choose the file ending in `-x86.exe`, `-x64.exe` or `-arm64.exe` for your Windows system.
+
 ## License
 
 This project uses the [MIT License](LICENSE).

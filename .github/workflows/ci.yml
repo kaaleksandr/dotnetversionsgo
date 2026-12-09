@@ -1,0 +1,61 @@
+name: CI and release
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.deleted != true
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Windows executables
+        run: .\make.cmd
+
+      - name: Collect release executables
+        run: |
+          New-Item -ItemType Directory -Path release
+          foreach ($arch in 'x86', 'x64', 'arm64') {
+            Copy-Item "bin/$arch/dotnetversionsgo.exe" "release/dotnetversionsgo-$arch.exe"
+          }
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag' && github.event.created
+        with:
+          name: windows-executables
+          path: release/*.exe
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag' && github.event.created
+    runs-on: ubuntu-latest
+    concurrency: release-${{ github.ref }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-executables
+          path: release
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release/dotnetversionsgo-x86.exe
+            release/dotnetversionsgo-x64.exe
+            release/dotnetversionsgo-arm64.exe
